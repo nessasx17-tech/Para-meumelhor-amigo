@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Aniversário, Lucas! 🎂</title>
+    
+    <!-- Carregamento do Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes do Google Fonts: Inter, Playfair Display e Caveat para toque manuscrito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <!-- Biblioteca Canvas Confetti para efeitos festivos -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Estilos personalizados para animações das velas, fumaça, brilho e carta */
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d2b52 !important;
+            background: linear-gradient(135deg, #071936 0%, #0f3a75 50%, #1d5bbf 100%) !important;
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Estrelas e partículas brilhantes em azul claro e dourado no fundo azul */
+        .stars-bg {
+            background-color: #0d2b52 !important;
+            background-image: 
+                radial-gradient(2px 2px at 25px 35px, rgba(255, 255, 255, 0.75), rgba(0,0,0,0)),
+                radial-gradient(2.5px 2.5px at 95px 45px, rgba(125, 211, 252, 0.85), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 165px 125px, rgba(253, 224, 71, 0.8), rgba(0,0,0,0)),
+                radial-gradient(2.5px 2.5px at 235px 85px, rgba(253, 224, 71, 0.75), rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 315px 155px, rgba(186, 230, 253, 0.7), rgba(0,0,0,0)),
+                linear-gradient(135deg, #071936 0%, #0f3a75 50%, #1d5bbf 100%) !important;
+            background-repeat: repeat, repeat, repeat, repeat, repeat, no-repeat;
+            background-size: 350px 200px, 350px 200px, 350px 200px, 350px 200px, 350px 200px, 100% 100%;
+        }
+
+        /* Animação da chama da vela */
+        @keyframes flicker {
+            0%, 100% {
+                transform: translateX(-50%) scale(1) rotate(-1deg);
+                opacity: 0.95;
+            }
+            25% {
+                transform: translateX(-50%) scale(1.06, 0.94) rotate(2deg);
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(-50%) scale(0.95, 1.05) rotate(-2deg);
+                opacity: 0.9;
+            }
+            75% {
+                transform: translateX(-50%) scale(1.03, 0.97) rotate(1deg);
+                opacity: 1;
+            }
+        }
+
+        /* Chama reagindo ao sopro */
+        @keyframes windFlicker {
+            0%, 100% {
+                transform: translateX(-50%) scale(0.75, 1.15) skewX(-22deg);
+            }
+            50% {
+                transform: translateX(-50%) scale(0.65, 1.25) skewX(25deg);
+            }
+        }
+
+        .flame {
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 24px;
+            background: radial-gradient(ellipse at bottom, #ffffff 10%, #fde047 45%, #f97316 80%, #ef4444 100%);
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            box-shadow: 
+                0 0 12px #fbbf24,
+                0 0 24px #f59e0b,
+                0 0 38px rgba(249, 115, 22, 0.6);
+            transform-origin: bottom center;
+            animation: flicker 1.4s infinite ease-in-out;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            cursor: pointer;
+        }
+
+        .flame.blowing {
+            animation: windFlicker 0.18s infinite ease-in-out;
+        }
+
+        .flame.out {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.1);
+            pointer-events: none;
+        }
+
+        /* Halo de luz ao redor do bolo quando há velas acesas */
+        .cake-glow {
+            transition: opacity 0.8s ease;
+        }
+
+        /* Fumaça ao apagar a vela */
+        @keyframes smokeRise {
+            0% {
+                opacity: 0.8;
+                transform: translate(-50%, 0) scale(0.6);
+            }
+            50% {
+                opacity: 0.45;
+                transform: translate(-35%, -22px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-65%, -45px) scale(1.8);
+            }
+        }
+
+        .smoke {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: rgba(226, 232, 240, 0.7);
+            border-radius: 50%;
+            filter: blur(3px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .smoke.active {
+            animation: smokeRise 1.4s ease-out forwards;
+        }
+
+        /* Animação suave para revelação do cartão/carta */
+        @keyframes cardReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(24px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .card-reveal {
+            animation: cardReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Padrão de listras diagonais nas velas */
+        .candle-stripes {
+            background: repeating-linear-gradient(
+                -45deg,
+                #fef08a,
+                #fef08a 5px,
+                #f59e0b 5px,
+                #f59e0b 10px
+            );
+        }
+
+        .candle-stripes-blue {
+            background: repeating-linear-gradient(
+                -45deg,
+                #e0f2fe,
+                #e0f2fe 5px,
+                #38bdf8 5px,
+                #38bdf8 10px
+            );
+        }
+
+        /* Efeito de papel texturizado sutil na carta */
+        .letter-paper {
+            background: linear-gradient(145deg, #f0f7ff 0%, #fffdf9 100%);
+            box-shadow: 
+                0 25px 50px -12px rgba(7, 19, 48, 0.85),
+                0 0 0 1px rgba(147, 197, 253, 0.55),
+                inset 0 0 40px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body style="background-color: #0d2b52; background: linear-gradient(135deg, #071936 0%, #0f3a75 50%, #1d5bbf 100%);" class="stars-bg flex flex-col items-center justify-between min-h-screen w-full p-4 sm:p-6 md:p-8 select-none">
+
+    <!-- Barra Superior com Controle de Música e Status -->
+    <header class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-2 bg-blue-950/60 backdrop-blur-md border border-sky-300/25 px-4 py-2 rounded-full shadow-lg">
+            <span class="text-amber-300 text-lg">✨</span>
+            <span class="text-xs sm:text-sm font-medium text-sky-100 tracking-wide">Especial para o Lucas</span>
+        </div>
+
+        <button id="musicBtn" type="button" 
+            class="flex items-center gap-2 bg-blue-900/75 hover:bg-blue-800/90 active:scale-95 text-amber-300 border border-sky-300/30 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shadow-lg cursor-pointer">
+            <span id="musicIcon">🎵</span>
+            <span id="musicLabel">Tocar Parabéns</span>
+        </button>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="w-full max-w-2xl flex-1 flex flex-col items-center justify-center my-6 z-10">
+
+        <!-- Cabeçalho de Boas-Vindas -->
+        <div id="introHeader" class="text-center mb-6 sm:mb-8 transition-all duration-500">
+            <p class="text-sky-200/90 text-xs sm:text-sm uppercase tracking-[0.2em] font-semibold mb-2">
+                Faça um pedido especial
+            </p>
+            <h1 class="font-serif-title text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-amber-300 drop-shadow-sm">
+                Feliz Aniversário, Lucas!
+            </h1>
+            <p id="instructionText" class="text-blue-100 text-sm sm:text-base mt-3 max-w-md mx-auto leading-relaxed">
+                Ative o microfone e <strong class="text-amber-300 font-semibold">assopre as velinhas</strong>, ou toque diretamente nelas para abrir sua surpresa!
+            </p>
+        </div>
+
+        <!-- Seção Interativa do Bolo de Aniversário -->
+        <section id="cakeSection" class="relative w-full flex flex-col items-center justify-center transition-all duration-700">
+            
+            <!-- Brilho ambiente das velas -->
+            <div id="cakeGlow" class="cake-glow absolute -top-6 w-64 h-64 sm:w-80 sm:h-80 bg-sky-400/25 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Container do Bolo Ilustrado -->
+            <div class="relative flex flex-col items-center pt-12 pb-4 px-4">
+                
+                <!-- Fileira de 5 Velinhas Interativas -->
+                <div id="candlesContainer" class="flex items-end justify-center gap-5 sm:gap-7 z-20 mb-[-6px]">
+                    <!-- Vela 1 -->
+                    <div class="candle group relative flex flex-col items-center cursor-pointer p-1" data-index="0" title="Clique ou assopre para apagar">
+                        <div class="flame" id="flame-0"></div>
+                        <div class="smoke" id="smoke-0"></div>
+                        <div class="w-[2px] h-2 bg-slate-800 rounded-t-full"></div>
+                        <div class="w-3 sm:w-3.5 h-11 sm:h-12 candle-stripes rounded-t-sm rounded-b-xs shadow-md border-b border-amber-600/30"></div>
+                    </div>
+
+                    <!-- Vela 2 -->
+                    <div class="candle group relative flex flex-col items-center cursor-pointer p-1" data-index="1" title="Clique ou assopre para apagar">
+                        <div class="flame" id="flame-1"></div>
+                        <div class="smoke" id="smoke-1"></div>
+                        <div class="w-[2px] h-2 bg-slate-800 rounded-t-full"></div>
+                        <div class="w-3 sm:w-3.5 h-12 sm:h-14 candle-stripes-blue rounded-t-sm rounded-b-xs shadow-md border-b border-sky-600/30"></div>
+                    </div>
+
+                    <!-- Vela 3 (Central ligeiramente maior) -->
+                    <div class="candle group relative flex flex-col items-center cursor-pointer p-1" data-index="2" title="Clique ou assopre para apagar">
+                        <div class="flame" id="flame-2"></div>
+                        <div class="smoke" id="smoke-2"></div>
+                        <div class="w-[2px] h-2.5 bg-slate-800 rounded-t-full"></div>
+                        <div class="w-3.5 sm:w-4 h-14 sm:h-16 candle-stripes rounded-t-sm rounded-b-xs shadow-md border-b border-amber-600/30"></div>
+                    </div>
+
+                    <!-- Vela 4 -->
+                    <div class="candle group relative flex flex-col items-center cursor-pointer p-1" data-index="3" title="Clique ou assopre para apagar">
+                        <div class="flame" id="flame-3"></div>
+                        <div class="smoke" id="smoke-3"></div>
+                        <div class="w-[2px] h-2 bg-slate-800 rounded-t-full"></div>
+                        <div class="w-3 sm:w-3.5 h-12 sm:h-14 candle-stripes-blue rounded-t-sm rounded-b-xs shadow-md border-b border-sky-600/30"></div>
+                    </div>
+
+                    <!-- Vela 5 -->
+                    <div class="candle group relative flex flex-col items-center cursor-pointer p-1" data-index="4" title="Clique ou assopre para apagar">
+                        <div class="flame" id="flame-4"></div>
+                        <div class="smoke" id="smoke-4"></div>
+                        <div class="w-[2px] h-2 bg-slate-800 rounded-t-full"></div>
+                        <div class="w-3 sm:w-3.5 h-11 sm:h-12 candle-stripes rounded-t-sm rounded-b-xs shadow-md border-b border-amber-600/30"></div>
+                    </div>
+                </div>
+
+                <!-- Andar Superior do Bolo -->
+                <div class="relative w-48 sm:w-56 h-16 sm:h-20 bg-gradient-to-b from-amber-100 to-amber-200 rounded-t-2xl shadow-inner z-10 overflow-hidden border-x border-t border-white/60">
+                    <!-- Cobertura de Chocolate / Ganache Escorrendo -->
+                    <svg class="w-full h-10 text-[#451a03] drop-shadow-sm" viewBox="0 0 220 45" preserveAspectRatio="none">
+                        <path fill="currentColor" d="M0,0 L220,0 L220,16 C212,16 210,32 202,32 C194,32 192,18 184,18 C176,18 172,38 164,38 C156,38 152,16 144,16 C136,16 132,28 124,28 C116,28 112,15 104,15 C96,15 92,36 84,36 C76,36 72,18 64,18 C56,18 52,30 44,30 C36,30 32,16 24,16 C16,16 12,26 5,26 L0,26 Z"/>
+                    </svg>
+                    <!-- Confeitos dourados e coloridos -->
+                    <div class="absolute top-2 left-6 w-2 h-2 rounded-full bg-amber-400"></div>
+                    <div class="absolute top-3 left-16 w-2 h-2 rounded-full bg-sky-400"></div>
+                    <div class="absolute top-2 left-28 w-2 h-2 rounded-full bg-rose-400"></div>
+                    <div class="absolute top-3 right-14 w-2 h-2 rounded-full bg-amber-300"></div>
+                    <div class="absolute top-2 right-6 w-2 h-2 rounded-full bg-emerald-400"></div>
+                    <!-- Faixa decorativa -->
+                    <div class="absolute bottom-2 inset-x-0 h-2 bg-amber-400/40"></div>
+                </div>
+
+                <!-- Andar Inferior do Bolo -->
+                <div class="relative w-64 sm:w-76 h-20 sm:h-24 bg-gradient-to-b from-blue-800 via-blue-900 to-blue-950 rounded-t-2xl rounded-b-lg shadow-2xl z-10 overflow-hidden border border-sky-300/35">
+                    <!-- Cobertura Cremosa Dourada/Baunilha no segundo andar -->
+                    <svg class="w-full h-11 text-amber-200" viewBox="0 0 300 45" preserveAspectRatio="none">
+                        <path fill="currentColor" d="M0,0 L300,0 L300,15 C290,15 286,34 276,34 C266,34 262,16 252,16 C242,16 238,38 228,38 C218,38 214,18 204,18 C194,18 190,30 180,30 C170,30 166,15 156,15 C146,15 142,36 132,36 C122,36 118,17 108,17 C98,17 94,32 84,32 C74,32 70,15 60,15 C50,15 46,35 36,35 C26,35 22,18 12,18 C5,18 2,24 0,24 Z"/>
+                    </svg>
+
+                    <!-- Plaquinha no centro do bolo -->
+                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-sky-500/20 via-amber-400/30 to-sky-500/20 border border-amber-300/50 px-4 py-1 rounded-full backdrop-blur-xs">
+                        <span class="font-serif-title text-amber-200 text-xs sm:text-sm tracking-widest uppercase font-semibold">Lucas</span>
+                    </div>
+                </div>
+
+                <!-- Prato / Bandeja do Bolo -->
+                <div class="w-72 sm:w-88 h-4 bg-gradient-to-r from-sky-300 via-white to-sky-300 rounded-full shadow-[0_12px_25px_rgba(7,19,48,0.85)] z-0"></div>
+                <div class="w-40 sm:w-48 h-2.5 bg-sky-400/70 rounded-b-xl"></div>
+            </div>
+
+            <!-- Indicador de Sopro (Barra de intensidade do microfone) -->
+            <div id="micMeterContainer" class="hidden w-64 sm:w-72 mt-2 mb-3 bg-blue-950/80 border border-sky-400/30 rounded-full p-1.5 shadow-inner">
+                <div class="flex items-center justify-between text-[11px] text-sky-100 px-2 mb-1">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Microfone ativo — Assopre!
+                    </span>
+                    <span id="candlesLeftText" class="text-amber-300 font-semibold">5 velas</span>
+                </div>
+                <div class="w-full h-2 bg-blue-900 rounded-full overflow-hidden">
+                    <div id="micVolumeBar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-amber-300 to-rose-400 transition-all duration-75 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Mensagem de feedback (caso o microfone não seja permitido ou erro) -->
+            <div id="statusToast" class="hidden text-center text-xs sm:text-sm text-sky-100 bg-blue-900/75 border border-sky-300/35 rounded-xl px-4 py-2 my-2 max-w-md"></div>
+
+            <!-- Controles de Interação (Microfone + Botão Alternativo) -->
+            <div id="actionControls" class="flex flex-wrap items-center justify-center gap-3 mt-4">
+                <button id="micBtn" type="button"
+                    class="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 text-blue-950 font-semibold px-5 py-3 rounded-full shadow-[0_0_24px_rgba(251,191,36,0.45)] transition-all text-sm sm:text-base cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+                    </svg>
+                    <span id="micBtnText">Usar Microfone para Assoprar</span>
+                </button>
+
+                <button id="blowBtn" type="button"
+                    class="flex items-center gap-2 bg-blue-900/85 hover:bg-blue-800 active:scale-95 text-sky-50 border border-sky-300/35 font-medium px-5 py-3 rounded-full shadow-lg transition-all text-sm sm:text-base cursor-pointer">
+                    <span>💨</span>
+                    <span>Assoprar Velinhas</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Cartão / Carta de Aniversário Revelada (Inicialmente Oculta) -->
+        <section id="letterSection" class="hidden w-full max-w-xl mt-2">
+            <div class="letter-paper text-slate-800 rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                
+                <!-- Detalhes decorativos nos cantos da carta -->
+                <div class="absolute top-0 left-0 w-24 h-24 bg-gradient-to-br from-sky-300/35 to-transparent rounded-br-full pointer-events-none"></div>
+                <div class="absolute bottom-0 right-0 w-28 h-28 bg-gradient-to-tl from-amber-300/30 to-transparent rounded-tl-full pointer-events-none"></div>
+
+                <!-- Selo / Ícone no topo da carta -->
+                <div class="flex items-center justify-between border-b border-blue-900/10 pb-4 mb-6">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-full bg-blue-100 border border-blue-300 flex items-center justify-center text-lg shadow-xs">🎂</span>
+                        <div>
+                            <span class="block text-[11px] uppercase tracking-widest text-blue-800/75 font-semibold">Para meu melhor amigo</span>
+                            <span class="font-serif-title text-lg font-bold text-blue-950">Lucas</span>
+                        </div>
+                    </div>
+                    <span class="text-2xl">💙</span>
+                </div>
+
+                <!-- Título da Mensagem -->
+                <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-blue-900 mb-5 leading-snug">
+                    Parabéns pelo seu dia, Lucas!!
+                </h2>
+
+                <!-- Corpo da Mensagem -->
+                <div class="space-y-4 text-slate-700 text-base sm:text-[17px] leading-relaxed font-normal">
+                    <p>
+                        Hoje é o dia em que gradeço a deus por ter colocado você no mundo e ter me dado o meu melhor amigo , eu nunca fui muito boa com palavras mas saiba que você é uma pessoa maravilhosa e tem um coração maravilhoso e eu tenho sorte demais te ter você na minha vida! Mesmo eu não sendo muito presente saiba que eu sempre vou estar aqui para você, eu sou muito feliz por todos esses anos que passamos juntos, por todas historias, por todas as confidencias, por cada chamada, cada jogo,
+                    </p>
+                </div>
+
+                <!-- Assinatura / Fechamento em destaque -->
+                <div class="mt-7 pt-5 border-t border-blue-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p class="font-handwriting text-3xl sm:text-4xl text-blue-800 font-bold">
+                        Eu te amo demais! 💙
+                    </p>
+
+                    <div class="flex items-center gap-2">
+                        <button id="moreConfettiBtn" type="button"
+                            class="text-xs sm:text-sm bg-blue-100 hover:bg-blue-200 text-blue-900 font-semibold px-3.5 py-2 rounded-full transition-colors cursor-pointer">
+                            🎉 Mais confetes
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botão para acender as velas novamente e repetir -->
+            <div class="flex justify-center mt-6">
+                <button id="relightBtn" type="button"
+                    class="flex items-center gap-2 bg-blue-900/85 hover:bg-blue-800 text-amber-300 border border-sky-300/30 px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-lg cursor-pointer">
+                    <span>🕯️</span>
+                    <span>Acender Velinhas Novamente</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="text-center text-sky-200/60 text-xs py-2 z-10">
+        Feito com carinho para celebrar a vida do Lucas ✨
+    </footer>
+
+    <script>
+        /**
+         * Cartão de Aniversário Interativo para o Lucas
+         * Inclui:
+         * 1. Detecção de sopro via Web Audio API (getUserMedia)
+         * 2. Interação por clique/toque nas velas e botão de sopro
+         * 3. Sintetizador da melodia "Parabéns para Você" via Web Audio API
+         * 4. Animação de confetes e revelação da carta
+         */
+
+        // Estado global da aplicação
+        const TOTAL_CANDLES = 5;
+        let candlesLit = [true, true, true, true, true];
+        let allExtinguished = false;
+
+        // Variáveis do Microfone
+        let audioContextMic = null;
+        let analyser = null;
+        let microphoneStream = null;
+        let isMicActive = false;
+        let micAnimationFrame = null;
+        let lastBlowTime = 0;
+
+        // Variáveis do Sintetizador Musical ("Parabéns para Você")
+        let musicCtx = null;
+        let isMusicPlaying = false;
+        let musicTimeout = null;
+        let currentNoteIndex = 0;
+
+        // Referências de Elementos DOM
+        const candles = document.querySelectorAll('.candle');
+        const cakeGlow = document.getElementById('cakeGlow');
+        const cakeSection = document.getElementById('cakeSection');
+        const introHeader = document.getElementById('introHeader');
+        const instructionText = document.getElementById('instructionText');
+        const letterSection = document.getElementById('letterSection');
+        const micBtn = document.getElementById('micBtn');
+        const micBtnText = document.getElementById('micBtnText');
+        const blowBtn = document.getElementById('blowBtn');
+        const relightBtn = document.getElementById('relightBtn');
+        const moreConfettiBtn = document.getElementById('moreConfettiBtn');
+        const micMeterContainer = document.getElementById('micMeterContainer');
+        const micVolumeBar = document.getElementById('micVolumeBar');
+        const candlesLeftText = document.getElementById('candlesLeftText');
+        const statusToast = document.getElementById('statusToast');
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicLabel = document.getElementById('musicLabel');
+
+        // Exibe mensagens informativas suaves na tela (sem usar alert)
+        function showToast(message) {
+            statusToast.textContent = message;
+            statusToast.classList.remove('hidden');
+        }
+
+        function hideToast() {
+            statusToast.classList.add('hidden');
+        }
+
+        // Atualiza o brilho ambiente e a contagem de velas acesas
+        function updateCandlesStatus() {
+            const litCount = candlesLit.filter(Boolean).length;
+            candlesLeftText.textContent = litCount === 1 ? '1 vela' : `${litCount} velas`;
+            
+            // Ajusta a intensidade da luz ao redor do bolo
+            const glowOpacity = (litCount / TOTAL_CANDLES) * 0.25;
+            cakeGlow.style.opacity = glowOpacity.toString();
+
+            if (litCount === 0 && !allExtinguished) {
+                allExtinguished = true;
+                handleAllCandlesExtinguished();
+            }
+        }
+
+        // Apaga uma vela específica pelo índice
+        function extinguishCandle(index) {
+            if (!candlesLit[index]) return;
+
+            candlesLit[index] = false;
+            const flame = document.getElementById(`flame-${index}`);
+            const smoke = document.getElementById(`smoke-${index}`);
+
+            if (flame) {
+                flame.classList.remove('blowing');
+                flame.classList.add('out');
+            }
+
+            if (smoke) {
+                smoke.classList.remove('active');
+                // Força reflow para reiniciar animação de fumaça
+                void smoke.offsetWidth;
+                smoke.classList.add('active');
+            }
+
+            // Som sutil de sopro sintetizado
+            playSoftBlowSound();
+            updateCandlesStatus();
+        }
+
+        // Apaga uma vela acesa aleatória (usado durante sopro gradual no microfone)
+        function extinguishRandomLitCandle() {
+            const litIndices = candlesLit
+                .map((isLit, idx) => (isLit ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            if (litIndices.length > 0) {
+                const randomIndex = litIndices[Math.floor(Math.random() * litIndices.length)];
+                extinguishCandle(randomIndex);
+            }
+        }
+
+        // Apaga todas as velinhas em sequência rápida (ao clicar no botão "Assoprar Velinhas" ou sopro muito forte)
+        function blowOutAllCandles() {
+            const litIndices = candlesLit
+                .map((isLit, idx) => (isLit ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            litIndices.forEach((idx, step) => {
+                setTimeout(() => {
+                    extinguishCandle(idx);
+                }, step * 110);
+            });
+        }
+
+        // Quando todas as velas forem apagadas: confetes, música e abertura da carta
+        function handleAllCandlesExtinguished() {
+            stopMicrophone();
+            hideToast();
+
+            // Dispara chuva de confetes
+            launchCelebrationConfetti();
+
+            // Inicia a música de Parabéns automaticamente se ainda não estiver tocando
+            if (!isMusicPlaying) {
+                startBirthdayMusic();
+            }
+
+            // Atualiza texto superior
+            instructionText.innerHTML = 'Pedido feito! 🎉 Que todos os seus sonhos se realizem, meu amigo!';
+
+            // Faz uma transição suave ocultando os controles e revelando a carta
+            setTimeout(() => {
+                cakeSection.classList.add('hidden');
+                letterSection.classList.remove('hidden');
+                letterSection.classList.add('card-reveal');
+            }, 950);
+        }
+
+        // Acende todas as velinhas novamente para repetir a experiência
+        function relightCandles() {
+            candlesLit = [true, true, true, true, true];
+            allExtinguished = false;
+
+            for (let i = 0; i < TOTAL_CANDLES; i++) {
+                const flame = document.getElementById(`flame-${i}`);
+                const smoke = document.getElementById(`smoke-${i}`);
+                if (flame) {
+                    flame.classList.remove('out', 'blowing');
+                }
+                if (smoke) {
+                    smoke.classList.remove('active');
+                }
+            }
+
+            updateCandlesStatus();
+            instructionText.innerHTML = 'Ative o microfone e <strong class="text-amber-300 font-semibold">assopre as velinhas</strong>, ou toque diretamente nelas para abrir sua surpresa!';
+
+            letterSection.classList.add('hidden');
+            letterSection.classList.remove('card-reveal');
+            cakeSection.classList.remove('hidden');
+        }
+
+        // Efeito de confetes usando canvas-confetti
+        function launchCelebrationConfetti() {
+            if (typeof confetti !== 'function') return;
+
+            const colors = ['#fbbf24', '#f59e0b', '#38bdf8', '#f43f5e', '#fef08a', '#ffffff'];
+
+            // Explosão central inicial
+            confetti({
+                particleCount: 90,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+
+            // Disparos laterais contínuos por 2.2 segundos
+            const end = Date.now() + 2200;
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.65 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.65 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // --- DETECÇÃO DE SOPRO PELO MICROFONE (WEB AUDIO API) ---
+
+        async function toggleMicrophone() {
+            if (isMicActive) {
+                stopMicrophone();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Seu navegador não suporta acesso ao microfone. Toque nas velinhas ou use o botão "Assoprar Velinhas"!');
+                return;
+            }
+
+            try {
+                hideToast();
+                microphoneStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }
+                });
+
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                audioContextMic = new AudioCtx();
+                analyser = audioContextMic.createAnalyser();
+                analyser.fftSize = 256;
+                analyser.smoothingTimeConstant = 0.4;
+
+                const source = audioContextMic.createMediaStreamSource(microphoneStream);
+                source.connect(analyser);
+
+                isMicActive = true;
+                micBtnText.textContent = 'Desativar Microfone';
+                micBtn.classList.remove('from-amber-500', 'to-yellow-500', 'text-slate-950');
+                micBtn.classList.add('bg-emerald-500', 'text-slate-950');
+                micMeterContainer.classList.remove('hidden');
+
+                detectBlowLoop();
+            } catch (err) {
+                showToast('Não foi possível acessar o microfone. Sem problemas! Clique nas velinhas ou no botão "Assoprar Velinhas".');
+            }
+        }
+
+        function stopMicrophone() {
+            isMicActive = false;
+            if (micAnimationFrame) {
+                cancelAnimationFrame(micAnimationFrame);
+                micAnimationFrame = null;
+            }
+            if (microphoneStream) {
+                microphoneStream.getTracks().forEach(track => track.stop());
+                microphoneStream = null;
+            }
+            if (audioContextMic && audioContextMic.state !== 'closed') {
+                audioContextMic.close().catch(() => {});
+                audioContextMic = null;
+            }
+
+            micBtnText.textContent = 'Usar Microfone para Assoprar';
+            micBtn.classList.add('from-amber-500', 'to-yellow-500', 'text-slate-950');
+            micBtn.classList.remove('bg-emerald-500');
+            micMeterContainer.classList.add('hidden');
+            micVolumeBar.style.width = '0%';
+
+            // Remove estado de vento das chamas restantes
+            document.querySelectorAll('.flame').forEach(f => f.classList.remove('blowing'));
+        }
+
+        function detectBlowLoop() {
+            if (!isMicActive || !analyser) return;
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+
+            // Calcula a energia nas frequências baixas/médias (características de sopro no microfone)
+            let lowFreqSum = 0;
+            const lowBins = Math.min(28, bufferLength);
+            for (let i = 0; i < lowBins; i++) {
+                lowFreqSum += dataArray[i];
+            }
+            const averageVolume = lowFreqSum / lowBins;
+
+            // Atualiza barra visual de intensidade
+            const percentage = Math.min(100, Math.round((averageVolume / 130) * 100));
+            micVolumeBar.style.width = `${percentage}%`;
+
+            // Faz as chamas balançarem com brisa leve
+            const flames = document.querySelectorAll('.flame:not(.out)');
+            if (averageVolume > 32) {
+                flames.forEach(f => f.classList.add('blowing'));
+            } else {
+                flames.forEach(f => f.classList.remove('blowing'));
+            }
+
+            // Limiar de sopro para apagar velas
+            const now = Date.now();
+            if (averageVolume > 62 && now - lastBlowTime > 240) {
+                lastBlowTime = now;
+                if (averageVolume > 105) {
+                    // Sopro bem forte apaga duas velas de uma vez
+                    extinguishRandomLitCandle();
+                    extinguishRandomLitCandle();
+                } else {
+                    // Sopro moderado apaga uma vela por vez
+                    extinguishRandomLitCandle();
+                }
+            }
+
+            micAnimationFrame = requestAnimationFrame(detectBlowLoop);
+        }
+
+        // --- EFEITOS SONOROS E MÚSICA "PARABÉNS PARA VOCÊ" (WEB AUDIO API) ---
+
+        // Ruído branco filtrado curto para simular som de sopro ao apagar a vela
+        function playSoftBlowSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const bufferSize = ctx.sampleRate * 0.22;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.08));
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 650;
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                noise.start();
+                noise.onended = () => ctx.close().catch(() => {});
+            } catch (e) {
+                // Ignora caso o áudio ainda não tenha sido desbloqueado
+            }
+        }
+
+        // Notas da melodia "Parabéns para Você" (Frequência em Hz e duração em ms)
+        const birthdayMelody = [
+            // Pa-ra-béns pa-ra vo-cê
+            { freq: 261.63, dur: 300 }, { freq: 261.63, dur: 180 }, { freq: 293.66, dur: 480 },
+            { freq: 261.63, dur: 480 }, { freq: 349.23, dur: 480 }, { freq: 329.63, dur: 850 },
+            // Nes-ta da-ta que-ri-da
+            { freq: 261.63, dur: 300 }, { freq: 261.63, dur: 180 }, { freq: 293.66, dur: 480 },
+            { freq: 261.63, dur: 480 }, { freq: 392.00, dur: 480 }, { freq: 349.23, dur: 850 },
+            // Mui-tas fe-li-ci-da-des
+            { freq: 261.63, dur: 300 }, { freq: 261.63, dur: 180 }, { freq: 523.25, dur: 480 },
+            { freq: 440.00, dur: 480 }, { freq: 349.23, dur: 480 }, { freq: 329.63, dur: 480 }, { freq: 293.66, dur: 850 },
+            // Mui-tos a-nos de vi-da!
+            { freq: 466.16, dur: 300 }, { freq: 466.16, dur: 180 }, { freq: 440.00, dur: 480 },
+            { freq: 349.23, dur: 480 }, { freq: 392.00, dur: 480 }, { freq: 349.23, dur: 1050 }
+        ];
+
+        function playNote(freq, durationMs) {
+            if (!musicCtx) return;
+            const now = musicCtx.currentTime;
+            const durSec = durationMs / 1000;
+
+            // Oscilador principal (timbre suave tipo caixinha de música / piano elétrico)
+            const osc = musicCtx.createOscillator();
+            const oscHarmonic = musicCtx.createOscillator();
+            const gainNode = musicCtx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            oscHarmonic.type = 'sine';
+            oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+            const harmonicGain = musicCtx.createGain();
+            harmonicGain.gain.setValueAtTime(0.06, now);
+
+            gainNode.gain.setValueAtTime(0.001, now);
+            gainNode.gain.linearRampToValueAtTime(0.18, now + 0.03);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.95);
+
+            osc.connect(gainNode);
+            oscHarmonic.connect(harmonicGain);
+            harmonicGain.connect(gainNode);
+            gainNode.connect(musicCtx.destination);
+
+            osc.start(now);
+            oscHarmonic.start(now);
+            osc.stop(now + durSec);
+            oscHarmonic.stop(now + durSec);
+        }
+
+        function scheduleNextNote() {
+            if (!isMusicPlaying) return;
+
+            if (currentNoteIndex >= birthdayMelody.length) {
+                // Pequena pausa antes de repetir a melodia suavemente
+                currentNoteIndex = 0;
+                musicTimeout = setTimeout(scheduleNextNote, 1400);
+                return;
+            }
+
+            const note = birthdayMelody[currentNoteIndex];
+            playNote(note.freq, note.dur);
+            currentNoteIndex++;
+
+            musicTimeout = setTimeout(scheduleNextNote, note.dur + 45);
+        }
+
+        function startBirthdayMusic() {
+            if (isMusicPlaying) return;
+
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!musicCtx || musicCtx.state === 'closed') {
+                musicCtx = new AudioCtx();
+            }
+            if (musicCtx.state === 'suspended') {
+                musicCtx.resume();
+            }
+
+            isMusicPlaying = true;
+            currentNoteIndex = 0;
+            musicIcon.textContent = '⏸️';
+            musicLabel.textContent = 'Pausar Música';
+            scheduleNextNote();
+        }
+
+        function stopBirthdayMusic() {
+            isMusicPlaying = false;
+            if (musicTimeout) {
+                clearTimeout(musicTimeout);
+                musicTimeout = null;
+            }
+            musicIcon.textContent = '🎵';
+            musicLabel.textContent = 'Tocar Parabéns';
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                stopBirthdayMusic();
+            } else {
+                startBirthdayMusic();
+            }
+        }
+
+        // --- EVENT LISTENERS (CLIQUES E TOQUES) ---
+
+        // Clique/toque individual em cada velinha
+        candles.forEach((candle) => {
+            candle.addEventListener('click', () => {
+                const index = parseInt(candle.getAttribute('data-index'), 10);
+                extinguishCandle(index);
+            });
+        });
+
+        // Botão para ativar/desativar microfone
+        micBtn.addEventListener('click', toggleMicrophone);
+
+        // Botão alternativo para soprar todas as velinhas
+        blowBtn.addEventListener('click', blowOutAllCandles);
+
+        // Botão para tocar/pausar música de Parabéns
+        musicBtn.addEventListener('click', toggleMusic);
+
+        // Botão para acender as velas novamente
+        relightBtn.addEventListener('click', relightCandles);
+
+        // Botão extra para soltar mais confetes na tela da carta
+        moreConfettiBtn.addEventListener('click', launchCelebrationConfetti);
+    </script>
+</body>
+</html>
